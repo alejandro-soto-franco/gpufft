@@ -13,10 +13,9 @@
 //! a non-shared mapping. The minimal demo path here doesn't check the
 //! adapter↔device UUID; production use should.
 //!
-//! This module ships the foundation only: a host-visible mirror that
-//! both backends can read/write. Promoting it to a full `SharedFftBuffer`
-//! that VkFftBackend and CuFftBackend can run FFTs against is tracked
-//! separately (Task 5).
+//! This module provides a host-visible mirror that both backends can read
+//! and write. A full `SharedFftBuffer` that VkFftBackend and CuFftBackend
+//! can run FFTs against is not implemented.
 
 use std::ffi::c_void;
 use std::os::unix::io::{FromRawFd, OwnedFd};
