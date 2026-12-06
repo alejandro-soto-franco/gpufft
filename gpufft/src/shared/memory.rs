@@ -64,9 +64,9 @@ impl SharedMemory {
         cuda_dev: &crate::cuda::CudaDevice,
         size_bytes: u64,
     ) -> Result<Self, SharedMemoryError> {
-        // TODO(t-followup): UUID-gated same-GPU check (parity with
-        // cartan-gpu's check_same_gpu). UUID accessors aren't ported yet;
-        // production use is gated by user discipline (matches cartan-gpu's own
+        // TODO(t-followup): a same-GPU check by UUID (as in
+        // cartan-gpu's check_same_gpu). UUID accessors do not exist yet, so
+        // the caller must ensure the same GPU, as cartan-gpu's own
         // doc warning "The minimal demo path here doesn't check the
         // adapter↔device UUID; production use should.").
 
@@ -289,8 +289,8 @@ impl Drop for SharedMemory {
         //   4. VkDeviceMemory
 
         // SAFETY: device_ptr was returned by cudaExternalMemoryGetMappedBuffer
-        // and has not been freed elsewhere; double-free is guarded by Drop
-        // being called exactly once.
+        // and has not been freed elsewhere; Drop runs exactly once, so
+        // no double free occurs.
         unsafe {
             sys::cudaFree(self.device_ptr);
         }

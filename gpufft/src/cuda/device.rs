@@ -18,7 +18,7 @@ pub struct DeviceOptions {
     pub device_ordinal: Option<i32>,
 }
 
-/// Shared CUDA state held by [`CudaDevice`], [`CudaBuffer`], and the plan
+/// Shared CUDA state owned by [`CudaDevice`], [`CudaBuffer`], and the plan
 /// types via [`Arc`]. Resources can then be cleaned up in any drop order.
 pub(crate) struct CudaContext {
     pub(crate) device_ordinal: i32,

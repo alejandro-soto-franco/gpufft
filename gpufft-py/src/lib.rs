@@ -20,7 +20,7 @@ use gpufft::cuda::{CudaBackend, CudaDevice, DeviceOptions as CudaDeviceOptions};
 use gpufft::vulkan::{DeviceOptions as VulkanDeviceOptions, VulkanBackend, VulkanDevice};
 use gpufft::{Backend, BufferOps, C2cPlanOps, Device as _, Direction, PlanDesc, Shape};
 
-/// In-place C2C transform on a concrete backend device; returns the result.
+/// In-place C2C transform on a backend device; returns the result.
 ///
 /// `normalize` is always passed to the plan as `false` (cuFFT rejects native
 /// normalisation); the Python layer scales inverse output host-side so the

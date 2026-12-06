@@ -1,6 +1,6 @@
 [package]
 name = "gpufft-cuda-sys"
-description = "Raw FFI bindings to cuFFT + CUDA Runtime. Internal plumbing for gpufft."
+description = "Raw FFI bindings to cuFFT and the CUDA Runtime for gpufft."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

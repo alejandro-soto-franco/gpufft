@@ -1,12 +1,12 @@
-//! Regression test: a single normalized C2C plan must produce correct
-//! round-trips across multiple distinct buffers.
+//! Regression test: a single normalised C2C plan must produce correct
+//! round trips across several distinct buffers.
 //!
-//! cartan-homog's Moulinec-Suquet spectral homogenisation FFTs many
+//! cartan-homog's Moulinec–Suquet spectral homogenisation FFTs many
 //! per-direction polarisation buffers (`σ_x`, `σ_y`, `σ_z`, etc.) through
 //! one cached `VulkanC2cPlan` with `normalize: true`. Before the plan-reuse
-//! fix, the second and later calls applied an incorrect normalization
-//! factor; the workaround was building a fresh plan per buffer. This test
-//! verifies the contract directly.
+//! fix, the second and later calls applied an incorrect normalisation
+//! factor, and callers built a fresh plan per buffer. This test
+//! checks the contract directly.
 
 #![cfg(feature = "vulkan")]
 
@@ -24,7 +24,7 @@ fn init_device() -> Option<<VulkanBackend as gpufft::Backend>::Device> {
     }
 }
 
-/// Serialize all three tests against a process-wide mutex. Three Vulkan
+/// Serialise all three tests against a process-wide mutex. Three Vulkan
 /// contexts running in parallel on a single GPU exhaust device queue
 /// resources and trip `ERROR_DEVICE_LOST` on this host; the bug under
 /// test is single-threaded by nature, so contention is unnecessary.
@@ -35,7 +35,7 @@ fn serial() -> MutexGuard<'static, ()> {
         .unwrap_or_else(|p| p.into_inner())
 }
 
-/// Reuse one normalized 3D C2C plan across three different buffers, doing a
+/// Reuse one normalised 3D C2C plan across three different buffers, doing a
 /// full forward+inverse round-trip on each. With the bug, the second and
 /// third buffers' inverse pass produced wrong amplitudes.
 #[test]
@@ -139,7 +139,7 @@ fn one_plan_interleaved_roundtrips_3d() {
 }
 
 /// Direct numeric assertion on the reporter's exact phrasing: a forward FFT
-/// of a constant-1 field should produce DC = N (not N normalized, not
+/// of a constant-1 field should produce DC = N (not N normalised, not
 /// 1/N). Test on the SECOND buffer routed through a single plan: that's
 /// the call the bug corrupted.
 #[test]

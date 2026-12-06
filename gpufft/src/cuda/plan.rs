@@ -116,9 +116,9 @@ impl<T: Complex> CudaC2cPlan<T> {
     /// same physical allocation that VkFFT just wrote to be transformed
     /// in-place by cuFFT (or vice versa).
     ///
-    /// Requires the `shared` feature + Linux. Normalization is NOT applied
+    /// Requires the `shared` feature + Linux. Normalisation is NOT applied
     /// (gpufft's CUDA backend rejects `PlanDesc::normalize = true` at plan
-    /// build time, so the plan never carries that flag); callers running a
+    /// build time, so the plan never has that flag); callers running a
     /// forward-then-inverse pair through CUDA must divide by N on the host
     /// or use the Vulkan backend for the inverse half.
     pub fn execute_shared(
@@ -347,7 +347,7 @@ impl<F: Real> Drop for CudaC2rPlan<F> {
     }
 }
 
-// ---------- helpers ----------
+// Helpers
 
 fn validate_desc(desc: &PlanDesc) -> Result<(), CudaError> {
     if desc.normalize {

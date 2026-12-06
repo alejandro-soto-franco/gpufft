@@ -5,7 +5,7 @@
 //!
 //! On Fedora, glslang ships statically and SPIRV-Tools dynamically.
 //! Mixing static glslang with dynamic SPIRV-Tools inside the final Rust
-//! binary caused C++ static-initializer crashes. The workaround is to
+//! binary caused C++ static-initialiser crashes. The workaround is to
 //! bundle the shim object and static glslang archives into a single
 //! shared library, so all C++ dependencies resolve at .so link time.
 
@@ -93,7 +93,7 @@ fn main() {
             "-lglslang-default-resource-limits",
         ])
         .args(["-Wl,--no-whole-archive"])
-        // Link the SPIRV-Tools optimizer AND its core library. `-opt` references
+        // Link the SPIRV-Tools optimiser AND its core library. `-opt` references
         // core C++ symbols (e.g. spvtools::utils::Timer); the core lib defines
         // them, so it must follow `-opt` in link order. `-shared` is the C API.
         // Distros that ship SPIRV-Tools as fully-shared libs (Fedora) re-export

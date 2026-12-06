@@ -23,19 +23,19 @@ file to Lean 4, and `lean/StrideProofs.lean` proves the following for every inpu
   binding has the same size in both.
 
 Each theorem depends on Lean's three standard axioms alone. `stride_core/` compiles the
-shipped `stride_layout.rs` through a `#[path]` include. The proofs therefore cover the
+shipped `stride_layout.rs` through a `#[path]` include, so the proofs cover the
 code the plans run. Seven planted bugs each break a proof: five in `plan` and `real_transform`
 and two in the shader mirror.
 
-The proofs take `invocation` as a faithful copy of `stride_copy.comp`. Neither tool
-reads GLSL, and a change to one needs the same change to the other.
+The proofs take `invocation` as a copy of `stride_copy.comp`. Neither tool
+reads GLSL, so a change to one needs the same change to the other.
 
 ## Running
 
 `./run.sh` runs the Rust tests, extracts with Charon, translates with Aeneas, compares
 the result with the committed Lean in `lean/StrideCore/`, builds the proofs and checks
 their axioms. It fails on a test failure, on drift between the Rust and the committed
-translation and on any axiom beyond the standard three.
+translation, and on any axiom beyond the standard three.
 
 Tools: the Aeneas nightly `nightly-2026.09.24-557f7a1` (override its location with
 `AENEAS_HOME`), which bundles the Charon its Lean backend expects. Charon needs the

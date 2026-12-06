@@ -2,11 +2,9 @@
 //!
 //! # Execution strategy
 //!
-//! Each plan type owns a **persistent command buffer** that is reset and
-//! re-recorded on every `execute`. All copy-in + VkFFT + copy-out work is
-//! placed in a **single command buffer** with a **single submit + fence
-//! wait** per call, eliminating 2 of the 3 fence waits per execute that
-//! the previous design incurred.
+//! Each plan type owns a persistent command buffer that `execute` resets and
+//! re-records on every call. The copy-in, VkFFT and copy-out work goes into
+//! one command buffer with one submit and one fence wait per call.
 //!
 //! Additional per-transform notes:
 //!
@@ -306,8 +304,8 @@ fn end_cmd(ctx: &VulkanContext, cmd: vk::CommandBuffer) -> Result<(), VulkanErro
 /// [`Self::execute`] (or `execute_shared`) inspects the caller's
 /// `VkBuffer` raw handle and, on change, transparently forces VkFFT to
 /// rebuild its descriptor set so the new buffer is read and written
-/// rather than the previous one. Same-buffer repeats pay only a single
-/// `u64` equality check and zero VkFFT-side rebuild work. See the
+/// in place of the previous one. Same-buffer repeats cost one
+/// `u64` equality check and no VkFFT-side rebuild work. See the
 /// module-level "Plan reuse across distinct buffers" section for the
 /// underlying mechanism (a two-slot heap-stable ping-pong inside the
 /// boxed `Inner`).
@@ -518,7 +516,7 @@ impl<T: Complex> C2cPlanOps<super::VulkanBackend, T> for VulkanC2cPlan<T> {
 
 impl<T: Complex> Drop for VulkanC2cPlan<T> {
     fn drop(&mut self) {
-        // SAFETY: app initialized, not yet destroyed.
+        // SAFETY: app initialised, not yet destroyed.
         unsafe {
             sys::gpufft_vkfft_delete(std::ptr::from_mut(&mut self.inner.app));
         }
@@ -791,7 +789,7 @@ fn record_vkfft_append(
     }
 }
 
-// ---------- R2C ----------
+// R2c
 
 /// VkFFT-backed real-to-complex forward plan.
 pub struct VulkanR2cPlan<F: Real> {
@@ -875,7 +873,7 @@ impl<F: Real> R2cPlanOps<super::VulkanBackend, F> for VulkanR2cPlan<F> {
 
 impl<F: Real> Drop for VulkanR2cPlan<F> {
     fn drop(&mut self) {
-        // SAFETY: app initialized, not yet destroyed.
+        // SAFETY: app initialised, not yet destroyed.
         unsafe {
             sys::gpufft_vkfft_delete(std::ptr::from_mut(&mut self.inner.app));
         }
@@ -883,7 +881,7 @@ impl<F: Real> Drop for VulkanR2cPlan<F> {
     }
 }
 
-// ---------- C2R ----------
+// C2r
 
 /// VkFFT-backed complex-to-real inverse plan.
 pub struct VulkanC2rPlan<F: Real> {
@@ -967,7 +965,7 @@ impl<F: Real> C2rPlanOps<super::VulkanBackend, F> for VulkanC2rPlan<F> {
 
 impl<F: Real> Drop for VulkanC2rPlan<F> {
     fn drop(&mut self) {
-        // SAFETY: app initialized, not yet destroyed.
+        // SAFETY: app initialised, not yet destroyed.
         unsafe {
             sys::gpufft_vkfft_delete(std::ptr::from_mut(&mut self.inner.app));
         }

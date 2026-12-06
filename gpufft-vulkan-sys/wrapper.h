@@ -32,7 +32,7 @@ extern "C" {
 int gpufft_vkfft_version(void);
 
 /**
- * Initialize a VkFFT application from a pre-built configuration.
+ * Initialise a VkFFT application from a pre-built configuration.
  *
  * The caller owns the `VkFFTApplication*` (typically zeroed stack or heap
  * memory). All Vulkan handle-pointer fields inside `cfg` (physicalDevice,

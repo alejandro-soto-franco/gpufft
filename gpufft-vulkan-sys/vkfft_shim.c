@@ -2,7 +2,7 @@
  * gpufft-vulkan-sys: extern-C shim bodies.
  *
  * One-line pass-throughs to VkFFT's `static inline` entry points. The
- * compiled object file materializes real symbols that bindgen can bind
+ * compiled object file materialises real symbols that bindgen can bind
  * to. See wrapper.h for contract docs.
  */
 

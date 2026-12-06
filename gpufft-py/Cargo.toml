@@ -6,7 +6,7 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Python bindings for gpufft: cuFFT + VkFFT under one cross-vendor FFT API."
+description = "Python bindings for gpufft, one FFT API over cuFFT and VkFFT."
 
 [lib]
 name = "gpufft"

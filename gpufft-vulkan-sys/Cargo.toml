@@ -1,6 +1,6 @@
 [package]
 name = "gpufft-vulkan-sys"
-description = "Raw FFI bindings to VkFFT (vendored). Internal plumbing for gpufft."
+description = "Raw FFI bindings to vendored VkFFT for gpufft."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

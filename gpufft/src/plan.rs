@@ -1,7 +1,7 @@
 //! Plan description types.
 //!
 //! These types are backend-independent. Backends consume a [`PlanDesc`] and
-//! return a concrete C2C, R2C, or C2R plan that records dispatches for the
+//! return a C2C, R2C or C2R plan that records dispatches for the
 //! requested shape.
 
 /// Shape of an FFT in the real-space domain.

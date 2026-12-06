@@ -47,10 +47,10 @@ pub struct DeviceOptions {
     pub enable_validation: bool,
 }
 
-/// Shared Vulkan state held by [`VulkanDevice`], [`VulkanBuffer`], and
+/// Shared Vulkan state owned by [`VulkanDevice`], [`VulkanBuffer`], and
 /// [`VulkanPlan`] via [`Arc`] so resources can be cleaned up in any drop order.
 pub(crate) struct VulkanContext {
-    // Held to keep the dynamically-loaded Vulkan loader alive for the
+    // Keeps the dynamically loaded Vulkan loader alive for the
     // lifetime of the Instance, Device, and every resource that depends on
     // it. Never read after construction.
     #[allow(dead_code)]

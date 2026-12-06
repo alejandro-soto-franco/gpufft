@@ -1,7 +1,7 @@
 //! Raw FFI bindings to the vendored VkFFT C++ library.
 //!
 //! This crate is internal plumbing for the `gpufft` crate. It exposes the
-//! minimal subset of VkFFT needed to initialize an FFT application from a
+//! minimal subset of VkFFT needed to initialise an FFT application from a
 //! Rust-built `VkFFTConfiguration`, append dispatches to a caller-allocated
 //! Vulkan command buffer via `VkFFTAppend`, and release resources on drop.
 //!
@@ -19,8 +19,8 @@
 #![allow(improper_ctypes)]
 #![allow(missing_docs)]
 // bindgen emits unsafe blocks wrapping C calls with `wrap_unsafe_ops(true)`;
-// the safety contract for each call lives in the wrapper's own doc comment
-// rather than on every generated block.
+// the safety contract for each call lives in the wrapper's own doc comment,
+// and no generated block repeats it.
 #![allow(clippy::undocumented_unsafe_blocks)]
 #![allow(clippy::missing_safety_doc)]
 

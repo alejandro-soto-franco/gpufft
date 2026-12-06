@@ -1,6 +1,6 @@
 [package]
 name = "gpufft"
-description = "Unified GPU-accelerated FFT for Rust: Vulkan via VkFFT, CUDA via cuFFT."
+description = "GPU FFT for Rust on Vulkan through VkFFT and on CUDA through cuFFT."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

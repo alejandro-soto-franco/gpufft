@@ -79,8 +79,8 @@ impl CudaError {
 
 fn cuda_error_string(code: sys::cudaError_t) -> String {
     // SAFETY: `cudaGetErrorString` returns a pointer to a static null-
-    // terminated C string or NULL for unknown codes. We guard the NULL
-    // case explicitly.
+    // terminated C string or NULL for unknown codes. The code checks the
+    // NULL case explicitly.
     unsafe {
         let ptr = sys::cudaGetErrorString(code);
         if ptr.is_null() {

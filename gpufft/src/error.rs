@@ -1,7 +1,7 @@
 //! Crate-wide error aliases.
 //!
-//! Each backend defines its own concrete error type; this module re-exports
-//! them under a common name for convenience.
+//! Each backend defines its own error type, and this module re-exports
+//! them under a common name.
 
 #[cfg(feature = "vulkan")]
 #[cfg_attr(docsrs, doc(cfg(feature = "vulkan")))]

@@ -1,27 +1,21 @@
-# VkFFT multi-dim C2R + `isInputFormatted` issue
+# VkFFT multi-dimensional C2R with isInputFormatted
 
-Standalone C++ repro showing that a **dedicated C2R (complex-to-real
-inverse)** plan configured with `performR2C = 1`, `isInputFormatted = 1`,
-`isOutputFormatted = 1` and launch-time buffer overrides produces
-incorrect output on multi-dimensional shapes.
+A standalone C++ reproduction. A dedicated C2R (complex-to-real inverse) plan configured with `performR2C = 1`, `isInputFormatted = 1`, `isOutputFormatted = 1` and launch-time buffer overrides gives wrong output on multi-dimensional shapes.
 
 ## Summary
 
-| Mode | What                                                                       | 1D | 2D | 3D |
-|------|----------------------------------------------------------------------------|----|----|----|
-| A    | `isInputFormatted = 0`, padded in-place R2C (baseline)                     | ✓  | ✓  | ✓  |
-| B    | R2C, `isInputFormatted = 1`, user buffers at init                          | ✓  | ✓  | ✓  |
-| C    | R2C, `isInputFormatted = 1`, scratch at init, user via `VkFFTLaunchParams` | ✓  | ✓  | ✓  |
-| D    | **Round-trip** R2C then C2R, two plans, launch-param overrides             | ✓  | ✗  | ✗  |
+| Mode | Configuration | 1D | 2D | 3D |
+|---|---|---|---|---|
+| A | `isInputFormatted = 0`, padded in-place R2C (baseline) | ✓ | ✓ | ✓ |
+| B | R2C, `isInputFormatted = 1`, user buffers at init | ✓ | ✓ | ✓ |
+| C | R2C, `isInputFormatted = 1`, scratch at init, user buffers through `VkFFTLaunchParams` | ✓ | ✓ | ✓ |
+| D | round trip R2C then C2R, two plans, launch-parameter overrides | ✓ | ✗ | ✗ |
 
-Modes A / B / C all produce bit-identical R2C spectra (L∞ = 0.0 exactly).
-Mode D's round-trip is `c2r(r2c(x))`, which should equal `x * N` for the
-unnormalised convention; the R2C half has already been validated by
-modes A/B/C so the error is in the C2R path.
+Modes A, B and C give bit-identical R2C spectra (L∞ = 0.0). Mode D computes `c2r(r2c(x))`, which equals `x * N` in the unnormalised convention. Modes A to C validate the R2C half, so the error lies in the C2R path.
 
-## Measured
+## Measurements
 
-On NVIDIA RTX 5060 Laptop GPU, Vulkan 1.4, VkFFT 1.3.4:
+NVIDIA RTX 5060 Laptop GPU, Vulkan 1.4, VkFFT 1.3.4:
 
 ```
 -- Shape 1024x1x1 (Nx innermost) --
@@ -34,7 +28,7 @@ On NVIDIA RTX 5060 Laptop GPU, Vulkan 1.4, VkFFT 1.3.4:
   round-trip R2C+C2R (D): L-inf(back/N - input) = 3.024768e+00  [DIFFER]
 ```
 
-## C2R config under test (mode D)
+## C2R configuration under test (mode D)
 
 A dedicated C2R plan:
 
@@ -65,50 +59,32 @@ lp.outputBuffer  = &user_real.buf;
 VkFFTAppend(&app, /*inverse=*/1, &lp);
 ```
 
-The same launch-override pattern works for R2C in the same repro
-(mode C), so the issue is not with `VkFFTLaunchParams` override in
-general — it is specific to the C2R inverse direction when that plan is
-a standalone VkFFT application (not the same app used for both R2C and
-C2R with `inverseReturnToInputBuffer = 1`, as in
-`sample_15_precision_VkFFT_single_r2c.cpp`).
+The same launch-override pattern works for R2C in mode C, so `VkFFTLaunchParams` overrides work in general. The failure belongs to the C2R inverse direction of a standalone VkFFT application. `sample_15_precision_VkFFT_single_r2c.cpp` instead uses one application with `inverseReturnToInputBuffer = 1` for both directions.
 
-## Hypotheses (not yet confirmed)
+## Hypotheses
 
-1. `inverseReturnToInputBuffer = 1` may be required for multi-dim C2R
-   with `isInputFormatted + isOutputFormatted` when the plan is
-   initialised with scratch buffers that get overridden at launch.
-2. VkFFT may assume the forward and inverse halves of an R2C/C2R
-   round-trip share one application, and the "three-buffer out-of-place"
-   path documented for C2R may need a matching R2C sibling in the same
-   app.
-3. Something about the axis-upload scheduling for multi-dim C2R reads
-   the wrong stride when launch-time override meets dedicated C2R
-   init.
+These are unconfirmed.
 
-## Build + run
+1. Multi-dimensional C2R with `isInputFormatted` and `isOutputFormatted` may need `inverseReturnToInputBuffer = 1` when the plan starts with scratch buffers that launch parameters override.
+2. VkFFT may assume that the forward and inverse halves of an R2C and C2R round trip share one application. The three-buffer out-of-place C2R path may need an R2C sibling in the same application.
+3. The axis-upload scheduling for multi-dimensional C2R may read the wrong stride when a launch-time override meets a dedicated C2R initialisation.
+
+## Build and run
 
 ```
 make         # produces ./repro
 ./repro
 ```
 
-Requires the same system packages as `gpufft-vulkan-sys`:
+The build needs the system packages of `gpufft-vulkan-sys`:
 
 - Fedora: `vulkan-headers vulkan-loader-devel glslang-devel spirv-tools-devel`
-- Debian/Ubuntu: LunarG Vulkan SDK.
+- Debian and Ubuntu: the LunarG Vulkan SDK.
 
-The Makefile expects the vendored VkFFT under
-`../../gpufft-vulkan-sys/vendor/VkFFT`. Override with `make VKFFT_ROOT=...`.
+The Makefile expects the vendored VkFFT under `../../gpufft-vulkan-sys/vendor/VkFFT`. Override with `make VKFFT_ROOT=...`.
 
-## What this means for `gpufft`
+## Consequence for gpufft
 
-The R2C-only zero-copy pattern (mode C) works and could be used in the
-Rust backend. But the C2R half of the round-trip fails in C++ as well,
-so zero-copy C2R via this configuration cannot be ported until the
-upstream issue is diagnosed. The `gpufft` Vulkan backend therefore
-retains the compute-shader padder for both R2C (input padding) and
-C2R (output strip), keeping the same correctness and performance that
-shipped in commit `b0727de`.
+The R2C-only zero-copy pattern (mode C) works and could enter the Rust backend. The C2R half of the round trip fails in C++ as well, so a zero-copy C2R in this configuration waits for a diagnosis upstream. The `gpufft` Vulkan backend keeps its compute-shader padder for R2C (input padding) and C2R (output strip), with the correctness and performance of commit `b0727de`.
 
-Suitable for filing as a VkFFT issue (DTolm/VkFFT) with the repro
-binary attached or the `repro.cpp` source inlined.
+The reproduction can be filed as a VkFFT issue (DTolm/VkFFT) with `repro.cpp` inlined.

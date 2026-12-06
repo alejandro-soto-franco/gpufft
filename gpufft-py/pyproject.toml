@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "gpufft"
 dynamic = ["version"]
-description = "Cross-vendor GPU FFT for Python: cuFFT (NVIDIA) and VkFFT (AMD/Intel/Apple/NVIDIA) under one API."
+description = "GPU FFT for Python on cuFFT (NVIDIA) and VkFFT (AMD, Intel, Apple, NVIDIA)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -41,6 +41,5 @@ module-name = "gpufft._native"
 python-source = "python"
 
 [tool.pyrefly]
-# Enables full Pyrefly type checking; run with `uvc`. See ~/.claude/rules/pyrefly.md
 # The compiled extension module has no source for the checker; treat it as Any.
 replace-imports-with-any = ["gpufft._native"]

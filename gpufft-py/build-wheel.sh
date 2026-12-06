@@ -47,7 +47,7 @@ auditwheel repair "$RAW" \
     -w /work/dist
 
 # The container runs as root, so chown the output back to whoever owns /work
-# (the host user) — otherwise the host can't clean/move the wheel.
+# (the host user), so that the host can clean and move the wheel.
 chown -R "$(stat -c '%u:%g' /work)" /work/dist 2>/dev/null || true
 
 echo

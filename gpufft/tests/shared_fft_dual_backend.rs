@@ -60,7 +60,7 @@ fn vulkan_forward_cuda_inverse_roundtrip() {
         .collect();
     buf.upload(&host_in).expect("upload");
 
-    // Plans (both unnormalized -- see test docstring).
+    // Plans (both unnormalised -- see test docstring).
     let mut vk_plan = vk_dev
         .plan_c2c::<Complex32>(&PlanDesc {
             shape: Shape::D1(N as u32),
